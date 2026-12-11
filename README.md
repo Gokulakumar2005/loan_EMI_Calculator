@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Full-Stack Loan EMI Calculator
 
 A full-stack Loan EMI Calculator built as **two completely independent applications** — a React.js + Tailwind CSS frontend and a Node.js + Express.js + MongoDB (Mongoose) MVC backend — communicating strictly over REST APIs.
@@ -161,3 +162,6 @@ Then open `http://localhost:5173` in your browser.
 3. Click **Save Calculation** and verify loading feedback, success banner, and immediate history refresh.
 4. Click **Load** on a saved record and **Delete** with inline confirmation.
 5. Check responsive desktop two-column and mobile vertical layouts.
+=======
+# loan_EMI_Calculator
+>>>>>>> 5769698d175e7f69fae0c2797311cabd01bf21f6
