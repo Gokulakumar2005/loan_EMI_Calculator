@@ -1,15 +1,8 @@
 import { formatINR } from '../utils/currencyFormatter.js';
 
-/**
- * Responsive Tailwind CSS breakdown chart showing principal vs. interest proportions.
- */
-const LoanChart = ({ amount, calculation, isValid }) => {
-  const principal = isValid && calculation ? Number(amount) : 0;
-  const totalInterest = isValid && calculation ? calculation.totalInterest : 0;
-  const principalPercent =
-    isValid && calculation ? calculation.principalPercent : 0;
-  const interestPercent =
-    isValid && calculation ? calculation.interestPercent : 0;
+const LoanChart = ({ calculation, error, isCalculating, isValid }) => {
+  const principalPercent = calculation?.principalPercent ?? 0;
+  const interestPercent = calculation?.interestPercent ?? 0;
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -17,20 +10,27 @@ const LoanChart = ({ amount, calculation, isValid }) => {
         <h3 className="text-base font-semibold text-slate-900">
           Repayment Breakdown
         </h3>
-        {isValid && calculation && (
+        {calculation && (
           <span className="text-xs font-medium text-slate-500">
             Principal vs. Interest
           </span>
         )}
       </div>
 
-      {!isValid || !calculation ? (
+      {!isValid ? (
         <p className="mt-4 text-sm text-slate-400">
           Provide valid loan inputs to visualize the principal and interest share.
         </p>
+      ) : error ? (
+        <p className="mt-4 text-sm text-red-600" role="status">
+          The repayment breakdown is unavailable until the backend calculation succeeds.
+        </p>
+      ) : isCalculating || !calculation ? (
+        <p className="mt-4 text-sm text-slate-400" role="status">
+          Waiting for the backend calculation...
+        </p>
       ) : (
         <div className="mt-4 space-y-4">
-          {/* Segmented Bar */}
           <div
             className="flex h-4 w-full overflow-hidden rounded-full bg-slate-100"
             role="img"
@@ -46,7 +46,6 @@ const LoanChart = ({ amount, calculation, isValid }) => {
             />
           </div>
 
-          {/* Breakdown Legend */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
               <div className="flex items-center gap-2.5">
@@ -56,7 +55,7 @@ const LoanChart = ({ amount, calculation, isValid }) => {
                     Principal ({principalPercent.toFixed(1)}%)
                   </p>
                   <p className="text-sm font-semibold text-slate-900">
-                    {formatINR(principal)}
+                    {formatINR(calculation.amount)}
                   </p>
                 </div>
               </div>
@@ -70,7 +69,7 @@ const LoanChart = ({ amount, calculation, isValid }) => {
                     Total Interest ({interestPercent.toFixed(1)}%)
                   </p>
                   <p className="text-sm font-semibold text-emerald-700">
-                    {formatINR(totalInterest)}
+                    {formatINR(calculation.totalInterest)}
                   </p>
                 </div>
               </div>

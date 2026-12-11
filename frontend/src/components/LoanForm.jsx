@@ -1,35 +1,13 @@
-import { LOAN_LIMITS } from '../utils/emiCalculator.js';
+import { LOAN_LIMITS } from '../utils/loanValidation.js';
 import { formatINR } from '../utils/currencyFormatter.js';
-import Loading from './Loading.jsx';
-import ErrorMessage from './ErrorMessage.jsx';
 
-/**
- * Controlled loan input form with field-level validation and save action.
- */
-const LoanForm = ({
-  values,
-  errors,
-  isValid,
-  onChange,
-  onSave,
-  onReset,
-  isSaving,
-  saveStatus,
-  onClearStatus,
-}) => {
+const LoanForm = ({ values, errors, onChange, onReset }) => {
   const handleFieldChange = (field) => (event) => {
     const rawValue = event.target.value;
-    // Block leading negative sign entry in controlled inputs
     if (rawValue.startsWith('-')) {
       return;
     }
     onChange(field, rawValue);
-  };
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    if (!isValid || isSaving) return;
-    onSave();
   };
 
   const numericAmount = Number(values.amount);
@@ -44,7 +22,7 @@ const LoanForm = ({
             Loan Parameters
           </h2>
           <p className="mt-0.5 text-sm text-slate-500">
-            Adjust amount, interest rate, and tenure to preview EMI.
+            Adjust loan details to calculate your EMI.
           </p>
         </div>
         <button
@@ -56,8 +34,7 @@ const LoanForm = ({
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
-        {/* Loan Amount */}
+      <div className="space-y-5">
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label
@@ -106,7 +83,6 @@ const LoanForm = ({
           )}
         </div>
 
-        {/* Annual Interest Rate */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label
@@ -151,7 +127,6 @@ const LoanForm = ({
           )}
         </div>
 
-        {/* Loan Tenure */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label
@@ -160,12 +135,6 @@ const LoanForm = ({
             >
               Loan Tenure (Months)
             </label>
-            {!errors.tenureMonths && Number(values.tenureMonths) >= 12 && (
-              <span className="text-xs font-medium text-slate-500">
-                {(Number(values.tenureMonths) / 12).toFixed(1).replace(/\.0$/, '')}{' '}
-                yrs
-              </span>
-            )}
           </div>
           <div className="relative">
             <input
@@ -200,43 +169,7 @@ const LoanForm = ({
             </p>
           )}
         </div>
-
-        {/* Save Status Feedback */}
-        {saveStatus?.type === 'error' && (
-          <ErrorMessage
-            message={saveStatus.message}
-            onDismiss={onClearStatus}
-          />
-        )}
-
-        {saveStatus?.type === 'success' && (
-          <div
-            role="status"
-            className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
-          >
-            <span>{saveStatus.message}</span>
-            <button
-              type="button"
-              onClick={onClearStatus}
-              className="rounded px-2 py-0.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-            >
-              Close
-            </button>
-          </div>
-        )}
-
-        <button
-          type="submit"
-          disabled={!isValid || isSaving}
-          className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
-        >
-          {isSaving ? (
-            <Loading inline size="sm" message="Saving calculation..." />
-          ) : (
-            'Save Calculation'
-          )}
-        </button>
-      </form>
+      </div>
     </section>
   );
 };

@@ -1,85 +1,55 @@
-import { LOAN_LIMITS } from '../utils/calculateEmi.js';
-
-/**
- * Parses a raw request field into a finite number, rejecting booleans,
- * empty/whitespace strings, objects, arrays, NaN, and Infinity.
- *
- * @param {unknown} value
- * @returns {number | null}
- */
-const parseFiniteNumber = (value) => {
-  if (value === undefined || value === null || typeof value === 'boolean') {
-    return null;
-  }
-
-  if (typeof value === 'object') {
-    return null;
-  }
-
-  if (typeof value === 'string' && value.trim() === '') {
-    return null;
-  }
-
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
+const limits = {
+  amount: { min: 1000, max: 1000000000 },
+  annualRate: { min: 0, max: 100 },
+  tenureMonths: { min: 1, max: 600 },
 };
 
-/**
- * Validates incoming calculation payload (amount, annualRate, tenureMonths).
- * Rejects missing or invalid values with a 400 Bad Request response.
- */
 const validateCalculation = (req, res, next) => {
-  const { amount, annualRate, tenureMonths } = req.body || {};
+  const body =
+    req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? req.body
+      : {};
+  const { amount, annualRate, tenureMonths } = body;
   const errors = {};
 
-  const parsedAmount = parseFiniteNumber(amount);
-  if (amount === undefined || amount === null || amount === '') {
-    errors.amount = 'Loan amount is required';
-  } else if (parsedAmount === null) {
-    errors.amount = 'Loan amount must be a valid finite number';
-  } else if (parsedAmount < LOAN_LIMITS.MIN_AMOUNT) {
-    errors.amount = `Loan amount must be at least ₹${LOAN_LIMITS.MIN_AMOUNT.toLocaleString('en-IN')}`;
-  } else if (parsedAmount > LOAN_LIMITS.MAX_AMOUNT) {
-    errors.amount = `Loan amount cannot exceed ₹${LOAN_LIMITS.MAX_AMOUNT.toLocaleString('en-IN')}`;
+  if (typeof amount !== 'number' || !Number.isFinite(amount)) {
+    errors.amount = 'Enter a valid numeric loan amount.';
+  } else if (amount < limits.amount.min) {
+    errors.amount = `Minimum loan amount is ₹${limits.amount.min.toLocaleString('en-IN')}.`;
+  } else if (amount > limits.amount.max) {
+    errors.amount = `Maximum loan amount is ₹${limits.amount.max.toLocaleString('en-IN')}.`;
   }
 
-  const parsedRate = parseFiniteNumber(annualRate);
-  if (annualRate === undefined || annualRate === null || annualRate === '') {
-    errors.annualRate = 'Annual interest rate is required';
-  } else if (parsedRate === null) {
-    errors.annualRate = 'Annual interest rate must be a valid finite number';
-  } else if (parsedRate < LOAN_LIMITS.MIN_RATE || parsedRate > LOAN_LIMITS.MAX_RATE) {
-    errors.annualRate = `Annual interest rate must be between ${LOAN_LIMITS.MIN_RATE}% and ${LOAN_LIMITS.MAX_RATE}%`;
+  if (typeof annualRate !== 'number' || !Number.isFinite(annualRate)) {
+    errors.annualRate = 'Enter a valid interest rate.';
+  } else if (annualRate < limits.annualRate.min) {
+    errors.annualRate = 'Interest rate cannot be negative.';
+  } else if (annualRate > limits.annualRate.max) {
+    errors.annualRate = `Maximum interest rate is ${limits.annualRate.max}%.`;
   }
 
-  const parsedTenure = parseFiniteNumber(tenureMonths);
-  if (tenureMonths === undefined || tenureMonths === null || tenureMonths === '') {
-    errors.tenureMonths = 'Loan tenure is required';
-  } else if (parsedTenure === null) {
-    errors.tenureMonths = 'Loan tenure must be a valid whole number';
-  } else if (!Number.isInteger(parsedTenure)) {
-    errors.tenureMonths = 'Loan tenure must be a whole number (decimals are not allowed)';
-  } else if (
-    parsedTenure < LOAN_LIMITS.MIN_TENURE ||
-    parsedTenure > LOAN_LIMITS.MAX_TENURE
+  if (
+    typeof tenureMonths !== 'number' ||
+    !Number.isFinite(tenureMonths) ||
+    !Number.isInteger(tenureMonths)
   ) {
-    errors.tenureMonths = `Loan tenure must be between ${LOAN_LIMITS.MIN_TENURE} and ${LOAN_LIMITS.MAX_TENURE} months`;
+    errors.tenureMonths = 'Loan tenure must be a whole number of months.';
+  } else if (
+    tenureMonths < limits.tenureMonths.min ||
+    tenureMonths > limits.tenureMonths.max
+  ) {
+    errors.tenureMonths = `Loan tenure must be between ${limits.tenureMonths.min} and ${limits.tenureMonths.max} months.`;
   }
 
   if (Object.keys(errors).length > 0) {
     return res.status(400).json({
       success: false,
-      message: 'Invalid input data',
+      message: 'Please correct the invalid loan details.',
       errors,
     });
   }
 
-  req.validatedCalculation = {
-    amount: parsedAmount,
-    annualRate: parsedRate,
-    tenureMonths: parsedTenure,
-  };
-
+  req.calculationInput = { amount, annualRate, tenureMonths };
   return next();
 };
 

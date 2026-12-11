@@ -1,24 +1,6 @@
 import { formatINR } from '../utils/currencyFormatter.js';
 
-/**
- * Dark navy EMI result summary panel displaying live calculated figures.
- */
-const EmiResult = ({ amount, annualRate, tenureMonths, calculation, isValid }) => {
-  const tenureNumber = Number(tenureMonths);
-  const years = Number.isInteger(tenureNumber) ? Math.floor(tenureNumber / 12) : 0;
-  const remainingMonths = Number.isInteger(tenureNumber) ? tenureNumber % 12 : 0;
-
-  const formattedTenure =
-    isValid && Number.isInteger(tenureNumber)
-      ? `${tenureNumber} ${tenureNumber === 1 ? 'month' : 'months'}${
-          years > 0
-            ? ` (${years} yr${years > 1 ? 's' : ''}${
-                remainingMonths > 0 ? ` ${remainingMonths} mo` : ''
-              })`
-            : ''
-        }`
-      : '—';
-
+const EmiResult = ({ calculation, error, isCalculating, isValid }) => {
   return (
     <section className="rounded-2xl bg-slate-900 p-6 text-white shadow-md">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
@@ -27,19 +9,34 @@ const EmiResult = ({ amount, annualRate, tenureMonths, calculation, isValid }) =
             Estimated Monthly EMI
           </p>
           <p className="mt-1.5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            {isValid && calculation ? formatINR(calculation.emi) : '—'}
+            {calculation ? formatINR(calculation.emi) : '—'}
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-400 ring-1 ring-inset ring-emerald-400/25">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
-          {isValid ? `${Number(annualRate)}% p.a.` : 'Invalid input'}
+          {calculation ? `${calculation.annualRate}% p.a.` : 'EMI'}
         </span>
       </div>
 
-      {!isValid || !calculation ? (
+      {!isValid ? (
         <div className="mt-5 rounded-xl border border-slate-800 bg-slate-800/50 px-4 py-5 text-sm text-slate-300">
           Enter valid loan amount, interest rate, and tenure values to view your
           EMI breakdown.
+        </div>
+      ) : error ? (
+        <div
+          className="mt-5 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-5 text-sm text-red-200"
+          role="alert"
+        >
+          {error}
+        </div>
+      ) : !calculation || isCalculating ? (
+        <div
+          className="mt-5 rounded-xl border border-slate-800 bg-slate-800/50 px-4 py-5 text-sm text-slate-300"
+          role="status"
+          aria-live="polite"
+        >
+          Calculating EMI on the backend...
         </div>
       ) : (
         <dl className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -48,7 +45,7 @@ const EmiResult = ({ amount, annualRate, tenureMonths, calculation, isValid }) =
               Principal Amount
             </dt>
             <dd className="mt-1 text-lg font-semibold text-white">
-              {formatINR(Number(amount))}
+              {formatINR(calculation.amount)}
             </dd>
           </div>
 
@@ -74,7 +71,7 @@ const EmiResult = ({ amount, annualRate, tenureMonths, calculation, isValid }) =
           <div className="rounded-xl bg-slate-800/70 p-4">
             <dt className="text-xs font-medium text-slate-400">Loan Tenure</dt>
             <dd className="mt-1 text-base font-semibold text-slate-100">
-              {formattedTenure}
+              {calculation.tenureMonths} months
             </dd>
           </div>
         </dl>

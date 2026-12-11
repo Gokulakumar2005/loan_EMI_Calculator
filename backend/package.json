@@ -1,7 +1,7 @@
 {
   "name": "loan-emi-calculator-backend",
   "version": "1.0.0",
-  "description": "REST API backend for the Loan EMI Calculator built with Node.js, Express, MongoDB, and Mongoose (MVC)",
+  "description": "REST API for server-side loan EMI calculations",
   "main": "server.js",
   "type": "module",
   "scripts": {
@@ -11,17 +11,12 @@
   "keywords": [
     "loan-emi-calculator",
     "express",
-    "mongodb",
-    "mongoose",
-    "rest-api",
-    "mvc"
+    "emi-calculator"
   ],
   "license": "MIT",
   "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "mongoose": "^8.9.5"
+    "cors": "^2.8.6",
+    "express": "^4.21.2"
   },
   "devDependencies": {
     "nodemon": "^3.1.9"

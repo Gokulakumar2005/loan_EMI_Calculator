@@ -1,6 +1,3 @@
-/**
- * Application header displaying Loan EMI Calculator branding, title, and subtitle.
- */
 const Header = () => {
   return (
     <header className="border-b border-slate-200 bg-white shadow-sm">
@@ -32,7 +29,7 @@ const Header = () => {
               </span>
             </div>
             <p className="mt-0.5 text-sm text-slate-500">
-              Plan monthly instalments, compare interest costs, and save loan scenarios.
+              Estimate monthly instalments and understand total interest costs.
             </p>
           </div>
         </div>

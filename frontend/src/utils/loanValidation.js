@@ -1,6 +1,6 @@
 export const LOAN_LIMITS = {
   MIN_AMOUNT: 1000,
-  MAX_AMOUNT: 1000000000, // ₹1,00,00,00,000
+  MAX_AMOUNT: 1000000000,
   MIN_RATE: 0,
   MAX_RATE: 100,
   MIN_TENURE: 1,
@@ -9,12 +9,6 @@ export const LOAN_LIMITS = {
 
 const roundToTwo = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 
-/**
- * Validates controlled loan form input values.
- *
- * @param {{ amount: string|number, annualRate: string|number, tenureMonths: string|number }} values
- * @returns {{ isValid: boolean, errors: { amount?: string, annualRate?: string, tenureMonths?: string } }}
- */
 export const validateLoanInputs = ({ amount, annualRate, tenureMonths }) => {
   const errors = {};
 
@@ -67,68 +61,3 @@ export const validateLoanInputs = ({ amount, annualRate, tenureMonths }) => {
   };
 };
 
-/**
- * Calculates live frontend EMI preview using the reducing-balance formula.
- * Handles 0% interest loans without division by zero.
- *
- * @param {number} amount
- * @param {number} annualRate
- * @param {number} tenureMonths
- * @returns {{
- *   emi: number,
- *   totalInterest: number,
- *   totalPayment: number,
- *   principalPercent: number,
- *   interestPercent: number
- * } | null}
- */
-export const calculateEmi = (amount, annualRate, tenureMonths) => {
-  const { isValid } = validateLoanInputs({ amount, annualRate, tenureMonths });
-  if (!isValid) {
-    return null;
-  }
-
-  const principal = Number(amount);
-  const rate = Number(annualRate);
-  const tenure = Number(tenureMonths);
-
-  let emi;
-  let totalPayment;
-  let totalInterest;
-
-  if (rate === 0) {
-    emi = roundToTwo(principal / tenure);
-    totalPayment = roundToTwo(principal);
-    totalInterest = 0;
-  } else {
-    const monthlyRate = rate / 12 / 100;
-    const compoundFactor = Math.pow(1 + monthlyRate, tenure);
-    const denominator = compoundFactor - 1;
-
-    if (denominator === 0) {
-      emi = roundToTwo(principal / tenure);
-      totalPayment = roundToTwo(principal);
-      totalInterest = 0;
-    } else {
-      const rawEmi = (principal * monthlyRate * compoundFactor) / denominator;
-      emi = roundToTwo(rawEmi);
-      totalPayment = roundToTwo(emi * tenure);
-      totalInterest = roundToTwo(Math.max(0, totalPayment - principal));
-    }
-  }
-
-  const principalPercent =
-    totalPayment > 0 ? roundToTwo((principal / totalPayment) * 100) : 100;
-  const interestPercent =
-    totalPayment > 0 ? roundToTwo(Math.max(0, 100 - principalPercent)) : 0;
-
-  return {
-    emi,
-    totalInterest,
-    totalPayment,
-    principalPercent,
-    interestPercent,
-  };
-};
-
-export default calculateEmi;
